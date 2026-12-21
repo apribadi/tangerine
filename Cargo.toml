@@ -9,7 +9,10 @@ version = "0.1.0"
 
 [features]
 anyarch-hash = []
-compact-code = []
+compact-code = ["compact-code-search", "compact-code-insert", "compact-code-remove"]
+compact-code-insert = []
+compact-code-search = []
+compact-code-remove = []
 
 [lib]
 name = "tangerine"

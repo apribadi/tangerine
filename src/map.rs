@@ -211,7 +211,7 @@ fn num_slots<K: Key, V>(t: *mut Slot<K, V>, z: *mut Slot<K, V>) -> usize {
 #[inline(always)]
 unsafe fn search<K: Key, V>(t: *mut Slot<K, V>, s: usize, h: K::Word) -> (*mut Slot<K, V>, K::Word) {
   cfg_select! {
-  feature = "compact-code" => {
+  feature = "compact-code-search" => {
     let k = slot(h, s);
     let mut p = unsafe { t.add(k) };
     let mut x;
@@ -243,7 +243,7 @@ unsafe fn search<K: Key, V>(t: *mut Slot<K, V>, s: usize, h: K::Word) -> (*mut S
 #[inline(always)]
 unsafe fn remove_at<K: Key, V>(t: *mut Slot<K, V>, s: usize, p: *mut Slot<K, V>) -> V {
   cfg_select! {
-  feature = "compact-code" => {
+  feature = "compact-code-remove" => {
     let value = unsafe { slot_data(p).read() };
     let mut i = unsafe { p.offset_from_unsigned(t) };
     let mut p = p;
@@ -296,7 +296,7 @@ unsafe fn remove_at<K: Key, V>(t: *mut Slot<K, V>, s: usize, p: *mut Slot<K, V>)
 #[inline(always)]
 unsafe fn insert_at<K: Key, V>(p: *mut Slot<K, V>, u: K::Word, h: K::Word, value: V) -> *mut Slot<K, V> {
   cfg_select! {
-  feature = "compact-code" => {
+  feature = "compact-code-insert" => {
     unsafe { slot_hash(p).write(h) };
     let mut p = p;
     let mut x = u;
@@ -779,7 +779,7 @@ impl<K: Key, V, A: Allocator> IntMap<K, V, A> {
   /// Returns an iterator yielding each key and a reference to its associated
   /// value. The iterator item type is `(K, &V)`.
   #[inline(always)]
-  pub fn iter(&self) -> impl ExactSizeIterator<Item = (K, &V)> + use<'_, K, V, A> {
+  pub fn iter(&self) -> impl ExactSizeIterator<Item = (K, &V)> {
     let t = self.table.cast_mut();
     let s = self.shift;
     let r = self.slack;
@@ -794,7 +794,7 @@ impl<K: Key, V, A: Allocator> IntMap<K, V, A> {
   /// Returns an iterator yielding each key and a mutable reference to its
   /// associated value. The iterator item type is `(K, &mut V)`.
   #[inline(always)]
-  pub fn iter_mut(&mut self) -> impl ExactSizeIterator<Item = (K, &mut V)> + use<'_, K, V, A> {
+  pub fn iter_mut(&mut self) -> impl ExactSizeIterator<Item = (K, &mut V)> {
     let t = self.table.cast_mut();
     let s = self.shift;
     let r = self.slack;
@@ -808,7 +808,7 @@ impl<K: Key, V, A: Allocator> IntMap<K, V, A> {
 
   /// Returns an iterator yielding each key. The iterator item type is `K`.
   #[inline(always)]
-  pub fn keys(&self) -> impl ExactSizeIterator<Item = K> + use<'_, K, V, A> {
+  pub fn keys(&self) -> impl ExactSizeIterator<Item = K> {
     let t = self.table.cast_mut();
     let s = self.shift;
     let r = self.slack;
@@ -823,7 +823,7 @@ impl<K: Key, V, A: Allocator> IntMap<K, V, A> {
   /// Returns an iterator yielding a reference to each value. The iterator item
   /// type is `&V`.
   #[inline(always)]
-  pub fn values(&self) -> impl ExactSizeIterator<Item = &V> + use<'_, K, V, A> {
+  pub fn values(&self) -> impl ExactSizeIterator<Item = &V> {
     let t = self.table.cast_mut();
     let s = self.shift;
     let r = self.slack;
@@ -837,7 +837,7 @@ impl<K: Key, V, A: Allocator> IntMap<K, V, A> {
   /// Returns an iterator yielding a mutable reference to each value. The
   /// iterator item type is `&mut V`.
   #[inline(always)]
-  pub fn values_mut(&mut self) -> impl ExactSizeIterator<Item = &mut V> + use<'_, K, V, A> {
+  pub fn values_mut(&mut self) -> impl ExactSizeIterator<Item = &mut V> {
     let t = self.table.cast_mut();
     let s = self.shift;
     let r = self.slack;
