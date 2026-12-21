@@ -208,122 +208,138 @@ fn num_slots<K: Key, V>(t: *mut Slot<K, V>, z: *mut Slot<K, V>) -> usize {
   n
 }
 
-
-#[cfg(feature = "compact-code")]
 #[inline(always)]
 unsafe fn search<K: Key, V>(t: *mut Slot<K, V>, s: usize, h: K::Word) -> (*mut Slot<K, V>, K::Word) {
-  let k = slot(h, s);
-  let mut p = unsafe { t.add(k) };
-  let mut x;
-  loop {
-    x = unsafe { slot_hash(p).read() };
-    if x >= h { break }
-    p = unsafe { p.add(1) };
+  cfg_select! {
+  feature = "compact-code" => {
+    let k = slot(h, s);
+    let mut p = unsafe { t.add(k) };
+    let mut x;
+    loop {
+      x = unsafe { slot_hash(p).read() };
+      if x >= h { break }
+      p = unsafe { p.add(1) };
+    }
+    (p, x)
   }
-  (p, x)
+  _ => {
+    let k = slot(h, s);
+    let mut a = unsafe { t.add(k) };
+    let mut b = unsafe { a.add(1) };
+    let mut v = unsafe { slot_hash(b).read() };
+    while ! (v >= h) {
+      a = unsafe { a.add(2) };
+      b = unsafe { b.add(2) };
+      v = unsafe { slot_hash(b).read() };
+    }
+    let u = unsafe { slot_hash(a).read() };
+    let p = select_unpredictable(u >= h, a, b);
+    let x = select_unpredictable(u >= h, u, v);
+    (p, x)
+  }
+  }
 }
 
-#[cfg(not(feature = "compact-code"))]
-#[inline(always)]
-unsafe fn search<K: Key, V>(t: *mut Slot<K, V>, s: usize, h: K::Word) -> (*mut Slot<K, V>, K::Word) {
-  let k = slot(h, s);
-  let mut a = unsafe { t.add(k) };
-  let mut b = unsafe { a.add(1) };
-  let mut v = unsafe { slot_hash(b).read() };
-  while ! (v >= h) {
-    a = unsafe { a.add(2) };
-    b = unsafe { b.add(2) };
-    v = unsafe { slot_hash(b).read() };
-  }
-  let u = unsafe { slot_hash(a).read() };
-  let p = select_unpredictable(u >= h, a, b);
-  let x = select_unpredictable(u >= h, u, v);
-  (p, x)
-}
-
-#[cfg(feature = "compact-code")]
-#[inline(always)]
-unsafe fn remove_at<K: Key, V>(t: *mut Slot<K, V>, s: usize, p: *mut Slot<K, V>) -> V {
-  let value = unsafe { slot_data(p).read() };
-  let mut i = unsafe { p.offset_from_unsigned(t) };
-  let mut p = p;
-  loop {
-    let a = unsafe { p.add(1) };
-    let x = unsafe { slot_hash(a).read() };
-    if ! (slot(x, s) <= i && x != K::Word::MAX) { break }
-    unsafe { slot_hash(p).write(x) };
-    unsafe { slot_data(p).copy_from_nonoverlapping(slot_data(a), 1) };
-    i = i + 1;
-    p = a;
-  }
-  unsafe { slot_hash(p).write(K::Word::MAX) };
-  value
-}
-
-#[cfg(not(feature = "compact-code"))]
 #[inline(always)]
 unsafe fn remove_at<K: Key, V>(t: *mut Slot<K, V>, s: usize, p: *mut Slot<K, V>) -> V {
-  let value = unsafe { slot_data(p).read() };
-  let mut i = 1 + unsafe { p.offset_from_unsigned(t) };
-  let mut a;
-  let mut b = p;
-  let mut c = unsafe { p.add(1) };
-  let mut d = unsafe { p.add(2) };
-  let mut u = unsafe { slot_hash(c).read() };
-  let mut v = unsafe { slot_hash(d).read() };
-  unsafe { slot_hash(b).write(u) };
-  unsafe { slot_data(b).copy_from_nonoverlapping(slot_data(c), 1) };
-  let mut f = slot(u, s);
-  let mut p = select_unpredictable(f < i, c, b);
-  while f < i && slot(v, s) <= i && v != K::Word::MAX {
-    i = i + 2;
-    a = c;
-    b = d;
-    c = unsafe { c.add(2) };
-    d = unsafe { d.add(2) };
-    unsafe { slot_hash(a).write(v) };
-    unsafe { slot_data(a).copy_from_nonoverlapping(slot_data(b), 1) };
-    u = unsafe { slot_hash(c).read() };
-    v = unsafe { slot_hash(d).read() };
+  cfg_select! {
+  feature = "compact-code" => {
+    let value = unsafe { slot_data(p).read() };
+    let mut i = unsafe { p.offset_from_unsigned(t) };
+    let mut p = p;
+    loop {
+      let a = unsafe { p.add(1) };
+      let x = unsafe { slot_hash(a).read() };
+      if ! (slot(x, s) <= i && x != K::Word::MAX) { break }
+      unsafe { slot_hash(p).write(x) };
+      unsafe { slot_data(p).copy_from_nonoverlapping(slot_data(a), 1) };
+      i = i + 1;
+      p = a;
+    }
+    unsafe { slot_hash(p).write(K::Word::MAX) };
+    value
+  }
+  _ => {
+    let value = unsafe { slot_data(p).read() };
+    let mut i = 1 + unsafe { p.offset_from_unsigned(t) };
+    let mut a;
+    let mut b = p;
+    let mut c = unsafe { p.add(1) };
+    let mut d = unsafe { p.add(2) };
+    let mut u = unsafe { slot_hash(c).read() };
+    let mut v = unsafe { slot_hash(d).read() };
     unsafe { slot_hash(b).write(u) };
     unsafe { slot_data(b).copy_from_nonoverlapping(slot_data(c), 1) };
-    f = slot(u, s);
-    p = select_unpredictable(f < i, c, b);
+    let mut f = slot(u, s);
+    let mut p = select_unpredictable(f < i, c, b);
+    while f < i && slot(v, s) <= i && v != K::Word::MAX {
+      i = i + 2;
+      a = c;
+      b = d;
+      c = unsafe { c.add(2) };
+      d = unsafe { d.add(2) };
+      unsafe { slot_hash(a).write(v) };
+      unsafe { slot_data(a).copy_from_nonoverlapping(slot_data(b), 1) };
+      u = unsafe { slot_hash(c).read() };
+      v = unsafe { slot_hash(d).read() };
+      unsafe { slot_hash(b).write(u) };
+      unsafe { slot_data(b).copy_from_nonoverlapping(slot_data(c), 1) };
+      f = slot(u, s);
+      p = select_unpredictable(f < i, c, b);
+    }
+    unsafe { slot_hash(p).write(K::Word::MAX) };
+    value
   }
-  unsafe { slot_hash(p).write(K::Word::MAX) };
-  value
+  }
 }
 
 #[inline(always)]
 unsafe fn insert_at<K: Key, V>(p: *mut Slot<K, V>, u: K::Word, h: K::Word, value: V) -> *mut Slot<K, V> {
-  let mut x = h;
-  let mut y = MaybeUninit::new(value);
-  let mut a = p;
-  let mut b = unsafe { p.add(1) };
-  let mut u = u;
-  let mut v = unsafe { slot_hash(b).read() };
-  let mut w = unsafe { cast_uninit(slot_data(a)).read() };
-  let mut p = select_unpredictable(u == K::Word::MAX, a, b);
-  while u != K::Word::MAX && v != K::Word::MAX {
-    let z = unsafe { cast_uninit(slot_data(b)).read() };
+  cfg_select! {
+  feature = "compact-code" => {
+    unsafe { slot_hash(p).write(h) };
+    let mut p = p;
+    let mut x = u;
+    let mut y = MaybeUninit::new(value);
+    loop {
+      y = unsafe { cast_uninit(slot_data(p)).replace(y) };
+      if x == K::Word::MAX { break; }
+      p = unsafe { p.add(1) };
+      x = unsafe { slot_hash(p).replace(x) };
+    }
+    p
+  }
+  _ => {
+    let mut x = h;
+    let mut y = MaybeUninit::new(value);
+    let mut a = p;
+    let mut b = unsafe { p.add(1) };
+    let mut u = u;
+    let mut v = unsafe { slot_hash(b).read() };
+    let mut w = unsafe { cast_uninit(slot_data(a)).read() };
+    let mut p = select_unpredictable(u == K::Word::MAX, a, b);
+    while u != K::Word::MAX && v != K::Word::MAX {
+      let z = unsafe { cast_uninit(slot_data(b)).read() };
+      unsafe { slot_hash(a).write(x) };
+      unsafe { cast_uninit(slot_data(a)).write(y) };
+      unsafe { slot_hash(b).write(u) };
+      unsafe { cast_uninit(slot_data(b)).write(w) };
+      x = v;
+      y = z;
+      a = unsafe { a.add(2) };
+      b = unsafe { b.add(2) };
+      u = unsafe { slot_hash(a).read() };
+      v = unsafe { slot_hash(b).read() };
+      w = unsafe { cast_uninit(slot_data(a)).read() };
+      p = select_unpredictable(u == K::Word::MAX, a, b);
+    }
+    unsafe { slot_hash(p).write(u) };
+    unsafe { cast_uninit(slot_data(p)).write(w) };
     unsafe { slot_hash(a).write(x) };
     unsafe { cast_uninit(slot_data(a)).write(y) };
-    unsafe { slot_hash(b).write(u) };
-    unsafe { cast_uninit(slot_data(b)).write(w) };
-    x = v;
-    y = z;
-    a = unsafe { a.add(2) };
-    b = unsafe { b.add(2) };
-    u = unsafe { slot_hash(a).read() };
-    v = unsafe { slot_hash(b).read() };
-    w = unsafe { cast_uninit(slot_data(a)).read() };
-    p = select_unpredictable(u == K::Word::MAX, a, b);
+    p
   }
-  unsafe { slot_hash(p).write(u) };
-  unsafe { cast_uninit(slot_data(p)).write(w) };
-  unsafe { slot_hash(a).write(x) };
-  unsafe { cast_uninit(slot_data(a)).write(y) };
-  p
+  }
 }
 
 #[inline(always)]
