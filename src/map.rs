@@ -39,10 +39,10 @@ pub struct IntMap<K: Key, V, A: Allocator = Global> {
   alloc: A,
 }
 
-unsafe impl<K: Key + Send, V: Send, A: Allocator> Send for IntMap<K, V, A> {
+unsafe impl<K: Key + Send, V: Send, A: Allocator + Send> Send for IntMap<K, V, A> {
 }
 
-unsafe impl<K: Key + Sync, V: Sync, A: Allocator> Sync for IntMap<K, V, A> {
+unsafe impl<K: Key + Sync, V: Sync, A: Allocator + Sync> Sync for IntMap<K, V, A> {
 }
 
 /// A view of an entry in a map, produced by the [`IntMap::entry`] method. It
@@ -109,10 +109,10 @@ const fn allocation_size<K: Key, V>(num_slots: usize) -> usize {
 
 const CHUNK: usize = 4;
 
-// NB: `handle_alloc_error` is permitted to unwind.
-//
 #[inline(always)]
 unsafe fn allocate<A: Allocator>(alloc: &A, layout: Layout) -> *mut u8 {
+  // NB: `handle_alloc_error` is permitted to unwind.
+
   if let Ok(p) = alloc.allocate(layout) {
     p.as_ptr() as _
   } else {
