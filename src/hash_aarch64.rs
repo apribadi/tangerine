@@ -54,8 +54,6 @@ fn invert_crc32c_96(x: u32) -> u32 {
   crc32cd(0, widening_carryless_mul(x, 0x413d_19cd))
 }
 
-#[derive(Clone, Copy)]
-#[repr(C)]
 pub(crate) struct HashU8(u8, u8);
 
 impl Hash<u8> for HashU8 {
@@ -83,8 +81,6 @@ impl Hash<u8> for HashU8 {
   }
 }
 
-#[derive(Clone, Copy)]
-#[repr(C)]
 pub(crate) struct HashU16(u16, u16);
 
 impl Hash<u16> for HashU16 {
@@ -114,8 +110,6 @@ impl Hash<u16> for HashU16 {
   }
 }
 
-#[derive(Clone, Copy)]
-#[repr(C)]
 pub(crate) struct HashU32(u32, u32, u32, u32);
 
 impl Hash<u32> for HashU32 {
@@ -144,8 +138,6 @@ impl Hash<u32> for HashU32 {
   }
 }
 
-#[derive(Clone, Copy)]
-#[repr(C)]
 pub(crate) struct HashU64(u64, u64);
 
 impl Hash<u64> for HashU64 {

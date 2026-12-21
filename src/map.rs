@@ -29,7 +29,6 @@ use crate::word::Word;
 
 /// A high performance hash map keyed by types representable as non-zero
 /// integers.
-#[repr(C)]
 pub struct IntMap<K: Key, V, A: Allocator = Global> {
   table: *const Slot<K, V>,
   shift: usize,
@@ -45,6 +44,8 @@ unsafe impl<K: Key + Send, V: Send, A: Allocator + Send> Send for IntMap<K, V, A
 unsafe impl<K: Key + Sync, V: Sync, A: Allocator + Sync> Sync for IntMap<K, V, A> {
 }
 
+// NB: `#[repr(usize)]` to inhibit niche pessimization
+
 /// A view of an entry in a map, produced by the [`IntMap::entry`] method. It
 /// may either be vacant or occupied.
 #[repr(usize)]
@@ -56,14 +57,12 @@ pub enum Entry<'a, K: Key, V, A: Allocator = Global> {
 }
 
 /// A view of an occupied entry in a map.
-#[repr(C)]
 pub struct OccupiedEntry<'a, K: Key, V, A: Allocator = Global> {
   map: &'a mut IntMap<K, V, A>,
   pos: *mut Slot<K, V>,
 }
 
 /// A view of a vacant entry in a map.
-#[repr(C)]
 pub struct VacantEntry<'a, K: Key, V, A: Allocator = Global> {
   map: &'a mut IntMap<K, V, A>,
   pos: *mut Slot<K, V>,
@@ -76,7 +75,6 @@ struct Stub([u8; 256]);
 
 static STUB: Stub = Stub([0xff; _]);
 
-#[repr(C)]
 struct Slot<K: Key, V> {
   hash: K::Word,
   data: MaybeUninit<V>,

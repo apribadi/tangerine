@@ -12,7 +12,7 @@ pub(crate) trait Hash<T> {
 
 cfg_select! {
   all(
-      not(feature = "anyarch-hash"),
+      not(feature = "hash-anyarch"),
       target_arch = "aarch64",
       target_feature = "aes",
       target_feature = "crc",

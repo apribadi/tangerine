@@ -8,7 +8,7 @@ name = "tangerine-intmap"
 version = "0.1.0"
 
 [features]
-anyarch-hash = []
+hash-anyarch = []
 compact-code = ["compact-code-search", "compact-code-insert", "compact-code-remove"]
 compact-code-insert = []
 compact-code-search = []
