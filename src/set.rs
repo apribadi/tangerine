@@ -7,7 +7,6 @@ use alloc::boxed::Box;
 use core::fmt::Debug;
 use core::fmt::Formatter;
 use core::fmt;
-use core::iter::ExactSizeIterator;
 use rand_core::Rng;
 use crate::key::Key;
 use crate::map::IntMap;
@@ -96,7 +95,7 @@ impl<T: Key, A: Allocator> IntSet<T, A> {
   /// Returns an iterator yielding each value from the set. The iterator item
   /// type is `T`.
   #[inline(always)]
-  pub fn iter(&self) -> impl ExactSizeIterator<Item = T> + use<'_, T, A> {
+  pub fn iter(&self) -> impl ExactSizeIterator<Item = T> {
     self.map.keys()
   }
 }
