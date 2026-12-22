@@ -18,7 +18,6 @@ use core::num::NonZeroUsize;
 ///
 /// Types that implement this trait will usually be `Copy`, though that is not
 /// strictly required.
-#[allow(private_bounds)]
 pub trait Key: private::Key {
 }
 
@@ -80,14 +79,14 @@ macro_rules! impl_key_for {
 
       #[inline(always)]
       fn into_word(x: Self) -> Self::Word {
-        #[allow(trivial_numeric_casts)]
-        return x.get() as _
+        #![allow(trivial_numeric_casts)]
+        x.get() as _
       }
 
       #[inline(always)]
       unsafe fn from_word(x: Self::Word) -> Self {
-        #[allow(trivial_numeric_casts)]
-        return unsafe { Self::new_unchecked(x as _) }
+        #![allow(trivial_numeric_casts)]
+        unsafe { Self::new_unchecked(x as _) }
       }
     }
     )*

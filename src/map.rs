@@ -110,7 +110,6 @@ const CHUNK: usize = 4;
 #[inline(always)]
 unsafe fn allocate<A: Allocator>(alloc: &A, layout: Layout) -> *mut u8 {
   // NB: `handle_alloc_error` is permitted to unwind.
-
   if let Ok(p) = alloc.allocate(layout) {
     p.as_ptr() as _
   } else {

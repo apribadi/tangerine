@@ -1,5 +1,6 @@
-#![no_std]
 #![doc = include_str!("../README.md")]
+#![no_std]
+#![allow(private_bounds)]
 
 pub use crate::map::IntMap;
 pub use crate::set::IntSet;
