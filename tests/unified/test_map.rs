@@ -321,7 +321,6 @@ fn test_1() {
   "#]].assert_eq(&s);
 }
 
-/*
 #[test]
 fn test_probe_count() {
   let mut s = String::new();
@@ -341,54 +340,32 @@ fn test_probe_count() {
     write!(s, "{}: {}\n", i, c);
   }
 
-  match key::internal::BACKEND {
-    key::internal::Backend::AArch64 => {
-      expect![[r#"
-          num_slots = 1036
-          len = 512
-          load_factor = 0.4942084942084942
-          0: 317
-          1: 136
-          2: 47
-          3: 11
-          4: 1
-          5: 0
-          6: 0
-          7: 0
-          8: 0
-          9: 0
-          10: 0
-          11: 0
-          12: 0
-          13: 0
-          14: 0
-          15: 0
-          16: 0
-          17: 0
-          18: 0
-          19: 0
-      "#]].assert_eq(&s.drain(..).as_str());
-    }
-    key::internal::Backend::Basic => {
-      expect![[r#"
-          num_slots = 1036
-          len = 512
-          load_factor = 0.4942084942084942
-          0: 285
-          1: 146
-          2: 56
-          3: 19
-          4: 6
-          5: 0
-          6: 0
-          7: 0
-          8: 0
-          9: 0
-      "#]].assert_eq(&s.drain(..).as_str());
-    }
-  }
+  expect![[r#"
+      num_slots = 1036
+      len = 512
+      load_factor = 0.4942084942084942
+      0: 321
+      1: 123
+      2: 43
+      3: 22
+      4: 3
+      5: 0
+      6: 0
+      7: 0
+      8: 0
+      9: 0
+      10: 0
+      11: 0
+      12: 0
+      13: 0
+      14: 0
+      15: 0
+      16: 0
+      17: 0
+      18: 0
+      19: 0
+  "#]].assert_eq(&s.drain(..).as_str());
 }
-*/
 
 /*
 
@@ -399,7 +376,6 @@ fn key_seq(n: u32) -> NonZeroU32 {
 }
 */
 
-/*
 struct KeyGen {
   state: NonZeroU32,
 }
@@ -498,7 +474,6 @@ fn test_foo() {
       19: 655
   "#]].assert_eq(&s.drain(..).as_str());
 }
-*/
 
 #[test]
 fn test_255u8() {

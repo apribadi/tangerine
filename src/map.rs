@@ -552,10 +552,10 @@ impl<K: Key, V, A: Allocator> IntMap<K, V, A> {
     self.shift = new_s;
     self.slack = new_r;
     self.limit = new_z;
-    // Initialize new table.
-    unsafe { init_span(new_t, new_z) };
     // Re-add the last write so that we copy it to the new table.
     unsafe { slot_hash(stashed_slot).write(stashed_hash) };
+    // Initialize new table.
+    unsafe { init_span(new_t, new_z) };
     // Copy slots.
     let mut p = old_t;
     let mut i = 0;
