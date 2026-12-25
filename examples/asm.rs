@@ -2,14 +2,18 @@
 
 use dandelion::Rng;
 use std::mem::replace;
+use std::num::NonZeroU16;
+use std::num::NonZeroU32;
+use std::num::NonZeroU64;
+use std::num::NonZeroU8;
 use tangerine::map::Entry;
 use tangerine::map::IntMap;
 
-type Key = std::num::NonZeroU32;
+type Key = NonZeroU32;
 
-type Value = std::num::NonZeroU32;
+type Value = NonZeroU32;
 
-const DEFAULT_VALUE: Value = std::num::NonZeroU32::MIN;
+const DEFAULT_VALUE: Value = NonZeroU32::MIN;
 
 #[inline(never)]
 pub fn drop(_: IntMap<Key, Value>) {
@@ -52,6 +56,26 @@ pub fn get(t: &IntMap<Key, Value>, k: Key) -> Option<&Value> {
 
 #[inline(never)]
 pub fn get_value(t: &IntMap<Key, Value>, k: Key) -> Option<Value> {
+  match t.get(k) { None => None, Some(&y) => Some(y) }
+}
+
+#[inline(never)]
+pub fn get_value_u8(t: &IntMap<NonZeroU8, Value>, k: NonZeroU8) -> Option<Value> {
+  match t.get(k) { None => None, Some(&y) => Some(y) }
+}
+
+#[inline(never)]
+pub fn get_value_u16(t: &IntMap<NonZeroU16, Value>, k: NonZeroU16) -> Option<Value> {
+  match t.get(k) { None => None, Some(&y) => Some(y) }
+}
+
+#[inline(never)]
+pub fn get_value_u32(t: &IntMap<NonZeroU32, Value>, k: NonZeroU32) -> Option<Value> {
+  match t.get(k) { None => None, Some(&y) => Some(y) }
+}
+
+#[inline(never)]
+pub fn get_value_u64(t: &IntMap<NonZeroU64, Value>, k: NonZeroU64) -> Option<Value> {
   match t.get(k) { None => None, Some(&y) => Some(y) }
 }
 

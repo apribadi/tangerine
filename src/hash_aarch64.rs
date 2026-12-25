@@ -3,6 +3,7 @@ use crate::invert_mul::invert_mul_u16;
 use crate::invert_mul::invert_mul_u32;
 use crate::invert_mul::invert_mul_u64;
 use crate::invert_mul::invert_mul_u8;
+use rand_core::Rng;
 
 #[inline(always)]
 const fn widening_cat(x: u32, y: u32) -> u64 {
@@ -58,7 +59,7 @@ pub(crate) struct HashU8(u8, u8);
 
 impl Hash<u8> for HashU8 {
   #[inline(always)]
-  fn seed(g: &mut impl rand_core::Rng) -> Self {
+  fn seed(g: &mut impl Rng) -> Self {
     let a = 1 | g.next_u32() as u8;
     let b = invert_mul_u8(a);
     Self(a, b)
@@ -85,7 +86,7 @@ pub(crate) struct HashU16(u16, u16);
 
 impl Hash<u16> for HashU16 {
   #[inline(always)]
-  fn seed(g: &mut impl rand_core::Rng) -> Self {
+  fn seed(g: &mut impl Rng) -> Self {
     let a = 1 | g.next_u32() as u16;
     let b = invert_mul_u16(a);
     Self(a, b)
@@ -114,7 +115,7 @@ pub(crate) struct HashU32(u32, u32, u32, u32);
 
 impl Hash<u32> for HashU32 {
   #[inline(always)]
-  fn seed(g: &mut impl rand_core::Rng) -> Self {
+  fn seed(g: &mut impl Rng) -> Self {
     let a = 1 | g.next_u32();
     let c = invert_mul_u32(a);
     let u = c.wrapping_mul(u32::MAX);
@@ -142,7 +143,7 @@ pub(crate) struct HashU64(u64, u64);
 
 impl Hash<u64> for HashU64 {
   #[inline(always)]
-  fn seed(g: &mut impl rand_core::Rng) -> Self {
+  fn seed(g: &mut impl Rng) -> Self {
     let a = 1 | g.next_u64();
     let b = invert_mul_u64(a);
     Self(a, b)
@@ -277,9 +278,13 @@ mod test {
   use core::fmt::Write;
   use core::iter;
   use core::num::NonZeroU128;
+  use crate::hash::Hash;
   use dandelion::Rng;
   use expect_test::expect;
-  use super::*;
+  use super::HashU16;
+  use super::HashU32;
+  use super::HashU64;
+  use super::HashU8;
 
   #[test]
   fn test_hash() {

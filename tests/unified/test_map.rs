@@ -376,10 +376,12 @@ fn key_seq(n: u32) -> NonZeroU32 {
 }
 */
 
+#[allow(unused)]
 struct KeyGen {
   state: NonZeroU32,
 }
 
+#[allow(unused)]
 impl KeyGen {
   const fn new() -> Self {
     Self { state: NonZeroU32::MIN }
